@@ -133,12 +133,14 @@ RUN set -- ; \
     dotnet publish clis/EdFi.DataManagementService.ApiSchemaDownloader/EdFi.DataManagementService.ApiSchemaDownloader.csproj \
     -c Release --no-restore --self-contained false -o /app/ApiSchemaDownloader "$@"
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.13-alpine3.24@sha256:819bd3649d8bf53f35527c68d62e17b348ef6f24ae73073f497f00a878348062 AS runtimebase
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-alpine3.24@sha256:9dd98219c969bce690111b002347724bbcb903c4604ec3bd09b452ed640b816a AS runtimebase
 
 # Install OpenSSL on the 3.5 line and runtime helpers. icu-libs is required by
 # Microsoft.Data.SqlClient (the MSSQL backend), which does not support Globalization
 # Invariant Mode; the Alpine base image otherwise ships without ICU.
-RUN apk add --no-cache openssl=~3.5 bash=~5 postgresql18-client=~18 jq=~1.8 icu-libs=~78
+# apk upgrade first: the base image can lag the Alpine security fixes (zlib, busybox, openssl, krb5).
+RUN apk upgrade --no-cache && \
+    apk add --no-cache openssl=~3.5 bash=~5 postgresql18-client=~18 jq=~1.8 icu-libs=~78
 
 FROM runtimebase AS setup
 
